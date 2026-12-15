@@ -1,54 +1,23 @@
-# UI-тесты Testboard
+# UI-тесты TestBoard
 
-Три независимых теста практики по архитектуре UI-тестов на JavaScript и Playwright. Они проверяют форму входа, профиль учебного аккаунта и регистрацию на [Testboard](https://testboard.avito.com/).
+Нужны Node.js 22.15+ и аккаунт [TestBoard](https://testboard.avito.com/auth/register).
 
-## Сценарии
+Скопируйте `.env.example` в `.env`. Укажите почту и пароль в `E2E_USER_EMAIL` и `E2E_USER_PASSWORD`.
 
-| Тест | Что проверяет |
-| --- | --- |
-| Пустая форма | Гость отправляет пустую форму входа и видит обе ошибки — «Email обязателен» и «Пароль обязателен». Это тест первой практики, перенесённый на Page Object. |
-| Вход через API | Фикстура `authedPage` получает сессию учебного аккаунта через API. Пользователь открывает профиль через меню и видит email из `.env`. |
-| Ввод email, переход к регистрации и проверка нового профиля | Гость вводит уникальный email в попапе входа и проверяет значение поля. После перехода по ссылке тест проверяет адрес `/auth/register` и заголовок «Регистрация», регистрирует пользователя через форму и проверяет тот же email в его профиле. |
-
-Третий тест объединяет две проверки из [условия в форке](docs/02-architecture.md) с регистрацией из презентации. В HTML-отчёте ввод email, переход и регистрация отображаются отдельными шагами. Для каждой регистрации используются новые данные. Тест профиля использует отдельный, заранее зарегистрированный аккаунт.
-
-## Подготовка
-
-Понадобятся Node.js 22.15 или новее, Chromium для Playwright и доступ к учебному стенду. В корне репозитория выполните:
+## Запуск из корня проекта
 
 ```sh
 npm ci
 npx playwright install chromium
+npx playwright test
 ```
 
-Скопируйте `.env.example` в `.env` (в PowerShell — `Copy-Item .env.example .env`). Для теста входа через API укажите в `E2E_USER_EMAIL` и `E2E_USER_PASSWORD` данные своего учебного аккаунта. При необходимости [зарегистрируйте его на стенде](https://testboard.avito.com/auth/register). Адрес стенда задаёт `BASE_URL`; по умолчанию используется `https://testboard.avito.com`. Оба гостевых теста можно запускать без аккаунта и без `.env`.
+Тесты сами создают и удаляют объявления. Полный запуск включает регистрацию нового пользователя.
 
-## Запуск
+## Лабораторная, три прогона
 
 ```sh
-# Все три теста
-npm test -- tests/practice
-
-# Каждый тест отдельно
-npm test -- tests/practice -g "пустая форма"
-npm test -- tests/practice -g "вход через API"
-npm test -- tests/practice -g "ввод email"
-
-# Каждый сценарий по три раза в составе набора
-npm test -- tests/practice --repeat-each=3
-
-# HTML-отчёт последнего запуска
-npm run report
+npx playwright test tests/create tests/favorites --repeat-each=3
 ```
 
-Для пошаговой отладки добавьте к команде запуска `--debug`. При падении Playwright сохраняет скриншот и trace в `test-results/`. Trace можно открыть из HTML-отчёта.
-
-## Структура
-
-- [tests/practice/login.spec.js](tests/practice/login.spec.js) — действия в каждом сценарии и проверки ожидаемых результатов.
-- [pages/](pages/) — `BasePage` хранит страницу текущего теста и открывает адрес. `MainPage` открывает попап входа и профиль через меню. `LoginPopupPage`, `RegistrationPage` и `ProfilePage` содержат локаторы и действия соответствующих форм и страниц.
-- [helpers/auth.js](helpers/auth.js) — вход через API и запись сессии в изолированный браузерный контекст. [helpers/studentEmail.js](helpers/studentEmail.js) создаёт уникальный адрес для регистрации.
-- [fixtures/auth.fixture.js](fixtures/auth.fixture.js) — фикстура `authedPage` для теста профиля. Гостевые сценарии используют обычную `page`.
-- [configs/environment.js](configs/environment.js) — адрес стенда и чтение данных аккаунта. В Git хранится [.env.example](.env.example), а локальный `.env` и результаты прогонов исключены через [.gitignore](.gitignore).
-
-Материалы курса: [первая практика](docs/01-first-test.md), [архитектура UI-тестов](docs/02-architecture.md), [следующая лабораторная](docs/03-laboratory.md).
+Отчёт за последний запуск - `npx playwright show-report`.
